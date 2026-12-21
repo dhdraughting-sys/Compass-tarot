@@ -78,7 +78,12 @@ nav button[aria-current=page]{color:var(--gold2)}
 .revtag{font-size:7cqw;color:#b0423a;font-weight:700}
 .face.photo{padding:0;background:#fff;border-color:var(--gold)}
 .face.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.face.photo.rev img{transform:rotate(180deg)}
+.face.photo svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.face.photo.rev img,.face.photo.rev svg{transform:rotate(180deg)}
+.decksw{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.decksw button{min-height:36px;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--mute)}
+.decksw button[aria-pressed=true]{background:var(--gold);color:#22163a}
+.deckrow{display:flex;justify-content:center;margin:0 0 14px}
 .face.photo .revtag{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:#b0423a;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px}
 @media (prefers-reduced-motion:reduce){.card .in{transition:none}}
 /* draw view */
@@ -165,6 +170,7 @@ textarea{min-height:70px;resize:vertical}
     <div class="install" id="inst" hidden><img src="icons/icon-192.png" alt=""><p id="instTxt"></p><button class="btn" id="instBtn" hidden style="min-height:40px;padding:6px 14px">Install</button><button class="x" id="instX" aria-label="Dismiss">✕</button></div>
     <div class="top"><div><h1>Card of the day</h1><span class="date" id="today"></span></div>
       <div class="appbar"><button class="iconbtn" id="shareBtn" aria-label="Share this app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></div>
+    <div class="deckrow"><div class="decksw" role="group" aria-label="Deck"><button data-d="classic">Classic</button><button data-d="pagan">Pagan</button></div></div>
     <div class="hero">
       <div class="card" id="dayCard" role="button" tabindex="0" aria-label="Turn over today's card"></div>
       <div class="reading" id="dayRead"></div>
@@ -177,6 +183,7 @@ textarea{min-height:70px;resize:vertical}
 
   <section class="view" id="v-spread" hidden>
     <div class="top"><h1>Spreads</h1></div>
+    <div class="deckrow"><div class="decksw" role="group" aria-label="Deck"><button data-d="classic">Classic</button><button data-d="pagan">Pagan</button></div></div>
     <div class="tabs" id="spTabs"></div>
     <input type="text" id="q" placeholder="Your question (optional)" aria-label="Your question">
     <label class="toggle"><input type="checkbox" id="revOn"> Allow upside-down cards</label>
@@ -191,6 +198,7 @@ textarea{min-height:70px;resize:vertical}
 
   <section class="view" id="v-learn" hidden>
     <div class="top"><h1>Learn</h1></div>
+    <div class="deckrow"><div class="decksw" role="group" aria-label="Deck"><button data-d="classic">Classic</button><button data-d="pagan">Pagan</button></div></div>
     <div class="seg" id="lSeg"></div>
     <div id="lBody"></div>
   </section>
@@ -209,6 +217,7 @@ textarea{min-height:70px;resize:vertical}
   <button data-v="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11M9 8h6"/></svg>Journal</button>
 </nav>
 
+<script src="pagan.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -245,6 +254,16 @@ for(const s in SUITS){for(let r=0;r<14;r++){
    key:court?COURT[r-10][1]:NUMS[r][2],label:court?COURT[r-10][0][0]:NUMS[r][1]});
 }}
 const byId=id=>DECK.find(c=>c.id===id);
+let DECKMODE=(()=>{try{return JSON.parse(localStorage.getItem('tarot-deck'))||'classic'}catch(e){return 'classic'}})();
+if(!window.PAGAN) DECKMODE='classic';
+const isPagan=()=>DECKMODE==='pagan';
+DECK.forEach(c=>{c._name=c.name;c._hook=c.hook;
+  Object.defineProperty(c,'name',{get(){return isPagan()?PAGAN.name(c):c._name}});
+  if(c.major)Object.defineProperty(c,'hook',{get(){return isPagan()?PAGAN.hook(c.n):c._hook}});
+});
+const sn=s=>isPagan()?PAGAN.suitName(s):s;
+const rankName=k=>isPagan()?PAGAN.COURTN[k]:COURT[k][0];
+const nameIn=(x,deck)=>deck==='pagan'&&window.PAGAN?PAGAN.name(x):x._name;
 
 /* ---------- art ---------- */
 function sym(s,col,size){
@@ -302,7 +321,8 @@ function pips(c){
 }
 function imgFile(c){return 'cards/'+(c.major?'m'+String(c.n).padStart(2,'0'):({Cups:'c',Pentacles:'p',Swords:'s',Wands:'w'}[c.suit])+String(c.r+1).padStart(2,'0'))+'.webp'}
 function cardHTML(c,rev,up){
-  const face=`<div class="face photo${rev?' rev':''}"><img src="${imgFile(c)}" alt="${esc(c.name)}${rev?' (reversed)':''}" loading="lazy" decoding="async">${rev?'<span class="revtag">reversed</span>':''}</div>`;
+  const inner=isPagan()?PAGAN.art(c):`<img src="${imgFile(c)}" alt="${esc(c.name)}${rev?' (reversed)':''}" loading="lazy" decoding="async">`;
+  const face=`<div class="face photo${rev?' rev':''}">${inner}${rev?'<span class="revtag">reversed</span>':''}</div>`;
   return `<div class="in"><div class="back">${BACK}</div>${face}</div>`;
 }
 function setCard(el,c,rev,up){el.innerHTML=cardHTML(c,rev);el.classList.toggle('up',!!up)}
@@ -311,7 +331,7 @@ function setCard(el,c,rev,up){el.innerHTML=cardHTML(c,rev);el.classList.toggle('
 function formula(c){
   if(c.major) return `<span class="chip" style="color:var(--gold2)">Landmark · Major Arcana ${ROMAN[c.n]}</span>`;
   const S=SUITS[c.suit];
-  return `<span class="chip" style="color:${S.col}">${sym(c.suit,null,16)} ${c.suit} · ${S.short}</span><b style="color:var(--gold)">+</b><span class="chip">${esc(c.court?c.name.split(' ')[0]:NUMS[c.r][1])} · ${esc(c.key)}</span>`;
+  return `<span class="chip" style="color:${S.col}">${sym(c.suit,null,16)} ${esc(sn(c.suit))} · ${S.short}</span><b style="color:var(--gold)">+</b><span class="chip">${esc(c.court?c.name.split(' ')[0]:NUMS[c.r][1])} · ${esc(c.key)}</span>`;
 }
 const REV='Upside down: this energy is blocked, out of balance, or happening inside you rather than out in the world.';
 function readingHTML(c,rev,pos){
@@ -441,15 +461,15 @@ function saveEntry(e){
   const j=store.get('tarot-journal',[]);
   const d=new Date();
   e.when=d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-  e.t=Date.now();e.note='';
+  e.t=Date.now();e.note='';e.deck=DECKMODE;
   j.unshift(e);store.set('tarot-journal',j);toast('Saved to journal');
 }
 function renderJournal(){
   const j=store.get('tarot-journal',[]);
   if(!j.length){$('#jList').innerHTML=`<div class="empty"><svg width="56" height="56" viewBox="0 0 100 160">${BACK.replace(/<\/?svg[^>]*>/g,'')}</svg><p>No readings saved yet.</p><p class="small">Turn over a card or a spread, then tap Save.</p></div>`;return}
-  $('#jList').innerHTML=j.map((e,k)=>`<div class="entry"><div class="row" style="justify-content:space-between"><span class="d">${esc(e.when)} · ${esc(e.kind)}</span><button class="del" data-k="${k}">Delete</button></div>
+  $('#jList').innerHTML=j.map((e,k)=>`<div class="entry"><div class="row" style="justify-content:space-between"><span class="d">${esc(e.when)} · ${esc(e.kind)}${e.deck==='pagan'?' · Pagan deck':''}</span><button class="del" data-k="${k}">Delete</button></div>
    ${e.q?`<div class="q">${esc(e.q)}</div>`:''}
-   <ul>${e.cards.map(c=>{const x=byId(c.id);return `<li><b>${esc(c.pos)}:</b> ${esc(x.name)}${c.rev?' (reversed)':''} — ${esc(x.mean)}</li>`}).join('')}</ul>
+   <ul>${e.cards.map(c=>{const x=byId(c.id);return `<li><b>${esc(c.pos)}:</b> ${esc(nameIn(x,e.deck))}${c.rev?' (reversed)':''} — ${esc(x.mean)}</li>`}).join('')}</ul>
    <textarea id="note-${e.t}" data-k="${k}" placeholder="How did it turn out? Add a note">${esc(e.note||'')}</textarea></div>`).join('');
   $('#jList').querySelectorAll('textarea').forEach(t=>t.addEventListener('input',()=>{const j2=store.get('tarot-journal',[]);if(j2[t.dataset.k]){j2[t.dataset.k].note=t.value;store.set('tarot-journal',j2)}}));
   $('#jList').querySelectorAll('.del').forEach(b=>{let armed=false;b.addEventListener('click',()=>{
@@ -486,9 +506,9 @@ function renderLearn(){
     <h2>Example</h2>
     <div class="formula"><span class="chip" style="color:var(--cup)">${sym('Cups',null,16)} Cups · Feelings</span><b style="color:var(--gold)">+</b><span class="chip">5 · Setback</span><b style="color:var(--gold)">=</b><span class="chip" style="background:var(--gold);color:#22163a">An emotional setback</span></div>
     <p class="mute small">That's the Five of Cups: grief, regret, disappointment. Learn 4 suits, 10 numbers, 4 court ranks and 22 Majors and you can read all 78 cards.</p>
-    <p class="mute" style="font-size:13px;margin-top:18px">Card pictures: the Rider-Waite-Smith deck, drawn by Pamela Colman Smith, 1909 (public domain).</p>`;
+    <p class="mute" style="font-size:13px;margin-top:18px">Classic deck pictures: the Rider-Waite-Smith deck, drawn by Pamela Colman Smith, 1909 (public domain). The Pagan deck is original artwork made for Compass tarot: Stones (Pentacles), Blades (Swords), Staves (Wands), Chalices (Cups); Seeker, Hunter, Mother and Elder for Page, Knight, Queen and King.</p>`;
   } else if(lt==='suits'){
-    B.innerHTML=`<div class="suits">${Object.entries(SUITS).map(([n,s])=>`<div class="suit" style="border-color:${s.hex}"><div class="h">${sym(n)}<div><b style="color:${s.col}">${n}</b><div class="s">${s.dir} · ${s.el}</div></div></div><p>${s.area}</p><p class="mute" style="font-size:13px">${s.hook}</p><p style="font-size:13px;color:${s.col};font-style:italic">${s.q}</p></div>`).join('')}</div>
+    B.innerHTML=`<div class="suits">${Object.entries(SUITS).map(([n,s])=>`<div class="suit" style="border-color:${s.hex}"><div class="h">${sym(n)}<div><b style="color:${s.col}">${esc(sn(n))}</b>${isPagan()?`<span class="s"> (${n})</span>`:''}<div class="s">${s.dir} · ${s.el}</div></div></div><p>${s.area}</p><p class="mute" style="font-size:13px">${s.hook}</p><p style="font-size:13px;color:${s.col};font-style:italic">${s.q}</p></div>`).join('')}</div>
     <p class="hint" style="margin-top:14px">Lots of one suit in a spread shows where the action is. Mostly Swords: stress and overthinking. Mostly Cups: an emotional matter. Mostly Pentacles: money or practical things. Mostly Wands: drive and getting on with it.</p>`;
   } else if(lt==='numbers'){
     B.innerHTML=`<p class="mute small">The same story runs through every suit. Learn it once and it works four times.</p>
@@ -497,12 +517,12 @@ function renderLearn(){
     <div class="list">${[['Cups',0],['Pentacles',4],['Wands',2],['Swords',8],['Pentacles',9],['Swords',1]].map(([s,r])=>{const c=byId(s[0]+r);return `<div class="item"><span>${sym(s,null,28)}</span><div><h3>${c.name}</h3><div class="pos">${NUMS[r][2]} + ${SUITS[s].short}</div><p class="small">${c.mean}</p></div></div>`}).join('')}</div>`;
   } else if(lt==='court'){
     B.innerHTML=`<p class="mute small">Court cards are people: someone in your life, or the way you are acting. Read rank + suit.</p>
-    <div class="court" style="margin-top:10px">${COURT.map(c=>`<div><b>${c[0]}</b><span>${c[1]}</span></div>`).join('')}</div>
-    <div class="list">${Object.keys(SUITS).map(s=>`<div class="item"><span>${sym(s,null,28)}</span><div><h3 style="color:${SUITS[s].col}">${s}</h3>${[10,11,12,13].map(r=>`<p class="small"><b>${COURT[r-10][0]}:</b> ${MEAN[s][r]}</p>`).join('')}</div></div>`).join('')}</div>
+    <div class="court" style="margin-top:10px">${COURT.map((c,k)=>`<div><b>${esc(rankName(k))}</b><span>${c[1]}</span></div>`).join('')}</div>
+    <div class="list">${Object.keys(SUITS).map(s=>`<div class="item"><span>${sym(s,null,28)}</span><div><h3 style="color:${SUITS[s].col}">${esc(sn(s))}</h3>${[10,11,12,13].map(r=>`<p class="small"><b>${esc(rankName(r-10))}:</b> ${MEAN[s][r]}</p>`).join('')}</div></div>`).join('')}</div>
     <p class="hint">Them or you? Ask whether someone like this comes to mind. If nobody does, the card is describing you.</p>`;
   } else if(lt==='majors'){
     B.innerHTML=`<input type="text" class="search" id="mq" placeholder="Search the Majors" aria-label="Search the Major Arcana"><div class="maj" id="mlist"></div>`;
-    const draw=()=>{const q=($('#mq').value||'').toLowerCase();$('#mlist').innerHTML=MAJ.map((m,i)=>({m,i})).filter(({m})=>!q||(m.join(' ')).toLowerCase().includes(q)).map(({m,i})=>`<div class="mrow"><span class="r">${ROMAN[i]}</span><div><b>${m[0]}</b><span>${m[1]}</span><span style="display:block;font-size:13px;color:var(--gold);font-style:italic">${m[2]}</span></div></div>`).join('')||'<p class="mute">No match.</p>'};
+    const draw=()=>{const q=($('#mq').value||'').toLowerCase();$('#mlist').innerHTML=MAJ.map((m,i)=>({m,i})).filter(({m,i})=>!q||(m.join(' ')+' '+(window.PAGAN?PAGAN.MAJ[i].join(' '):'')).toLowerCase().includes(q)).map(({m,i})=>`<div class="mrow"><span class="r">${ROMAN[i]}</span><div><b>${esc(isPagan()?PAGAN.MAJ[i][0]:m[0])}</b>${isPagan()?`<span style="display:block;font-size:12px">Classic: ${m[0]}</span>`:''}<span>${m[1]}</span><span style="display:block;font-size:13px;color:var(--gold);font-style:italic">${esc(isPagan()?PAGAN.MAJ[i][1]:m[2])}</span></div></div>`).join('')||'<p class="mute">No match.</p>'};
     $('#mq').addEventListener('input',draw);draw();
   } else {
     if(!quiz) newQuiz();
@@ -536,6 +556,13 @@ $('#instBtn').addEventListener('click',async()=>{if(!deferred)return;deferred.pr
 if(!standalone&&!store.get('tarot-inst-x',0)&&/iphone|ipad|ipod/i.test(navigator.userAgent)){
   $('#instTxt').innerHTML='To install: tap <b>Share</b> then <b>Add to Home Screen</b>.';$('#inst').hidden=false}
 if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+function syncDeck(){document.querySelectorAll('.decksw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===DECKMODE))}
+document.querySelectorAll('.decksw button').forEach(b=>b.addEventListener('click',()=>{
+  if(DECKMODE===b.dataset.d)return;DECKMODE=b.dataset.d;store.set('tarot-deck',DECKMODE);syncDeck();
+  renderDay();renderSpread();renderLearn();toast(DECKMODE==='pagan'?'Pagan deck':'Classic deck');
+}));
+if(!window.PAGAN)document.querySelectorAll('.deckrow').forEach(d=>d.hidden=true);
+syncDeck();
 show(location.hash.slice(1)||'draw');
 }
 </script>
