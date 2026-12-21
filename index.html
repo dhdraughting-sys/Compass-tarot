@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Compass tarot</title>
+<meta name="description" content="Learn and read tarot with the compass method.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tarot">
+<meta name="theme-color" content="#1b1230">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b1230;--bg2:#241a3d;--panel:#2c2148;--line:#40335f;--ink:#f3eee4;--mute:#b5abc9;--gold:#dcb65c;--gold2:#f1d48c;
+--pen:#5fae74;--swo:#6fa2dc;--wan:#e2774a;--cup:#a98ae0;--nav:72px}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:
+radial-gradient(1px 1px at 12% 18%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 78% 9%,#fff5 50%,transparent 51%),
+radial-gradient(1.5px 1.5px at 62% 33%,#fff4 50%,transparent 51%),radial-gradient(1px 1px at 30% 62%,#fff4 50%,transparent 51%),
+radial-gradient(1px 1px at 88% 71%,#fff5 50%,transparent 51%),radial-gradient(1.5px 1.5px at 8% 88%,#fff3 50%,transparent 51%),
+radial-gradient(120% 60% at 50% -10%,#3a2766 0,transparent 60%)}
+main{position:relative;max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) calc(var(--nav) + env(safe-area-inset-bottom,0px) + 24px) max(16px,env(safe-area-inset-left,0px))}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:700;margin:0;letter-spacing:.01em}
+h1{font-size:30px;line-height:1.1}
+h2{font-size:22px;margin:26px 0 10px;color:var(--gold2)}
+h3{font-size:17px}
+p{margin:.4em 0}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn{min-height:46px;padding:10px 18px;border-radius:999px;background:var(--gold);color:#22163a;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.view[hidden]{display:none}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.top .date{font-size:13px;color:var(--mute)}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#150e27ee;backdrop-filter:blur(10px);border-top:1px solid var(--line);
+display:grid;grid-template-columns:repeat(4,1fr);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;justify-content:center;font-size:12px;color:var(--mute);border-radius:12px}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--gold2)}
+/* cards */
+.card{position:relative;aspect-ratio:7/12;width:100%;perspective:900px}
+.card .in{position:absolute;inset:0;transition:transform .6s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.card.up .in{transform:rotateY(180deg)}
+.face,.back{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.back{background:#2a1c4a;border:2px solid var(--gold);box-shadow:0 8px 22px #0007}
+.back svg{width:100%;height:100%}
+.face{transform:rotateY(180deg);background:#fbf6ea;color:#24183c;border:2px solid var(--gold);box-shadow:0 8px 22px #0007;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8% 6% 7%;text-align:center}
+.face.rev .art{transform:rotate(180deg)}
+.face .num{font-family:Cinzel,serif;font-weight:700;font-size:clamp(13px,4.2cqw,22px)}
+.card{container-type:inline-size}
+.face .num{font-size:12cqw}
+.face .nm{font-family:Cinzel,serif;font-weight:700;font-size:8.5cqw;line-height:1.1}
+.face .art{flex:1;display:flex;align-items:center;justify-content:center;width:100%}
+.face .art svg{width:70%;height:auto;max-height:100%}
+.face.maj{background:linear-gradient(#2c1f4e,#1c1333);color:#f6ecd2}
+.face.maj .num{color:var(--gold)}
+.revtag{font-size:7cqw;color:#b0423a;font-weight:700}
+.face.photo{padding:0;background:#fff;border-color:var(--gold)}
+.face.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.face.photo.rev img{transform:rotate(180deg)}
+.face.photo .revtag{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:#b0423a;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px}
+@media (prefers-reduced-motion:reduce){.card .in{transition:none}}
+/* draw view */
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;justify-items:center}
+.hero .card{max-width:230px}
+.reading{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;width:100%}
+.formula{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:14px;font-weight:600;background:#ffffff12}
+.chip svg{width:16px;height:16px}
+.big{font-size:19px;font-weight:600;line-height:1.35}
+.hint{font-size:14px;color:var(--mute);margin-top:8px}
+/* spreads */
+.tabs{display:flex;gap:6px;background:var(--bg2);padding:4px;border-radius:999px;margin-bottom:16px}
+.tabs button{flex:1;min-height:42px;border-radius:999px;font-size:14px;font-weight:600;color:var(--mute)}
+.tabs button[aria-pressed=true]{background:var(--panel);color:var(--gold2)}
+.table{display:grid;gap:10px;justify-content:center;margin:6px auto 4px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.slot .lab{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mute);text-transform:none}
+.slot .card{cursor:pointer}
+.t1{grid-template-columns:minmax(0,170px)}
+.t3{grid-template-columns:repeat(3,minmax(0,140px))}
+.t5{grid-template-columns:repeat(3,minmax(0,96px));grid-template-areas:". n ." "w c e" ". s ."}
+.list{display:grid;gap:10px;margin-top:14px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start}
+.dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#1b1230;background:var(--gold)}
+.item h3{font-family:Figtree,sans-serif;font-size:15px}
+.item .pos{font-size:13px;color:var(--mute)}
+textarea,input[type=text]{width:100%;font:16px Figtree,sans-serif;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:70px;resize:vertical}
+.toggle{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);min-height:44px}
+.toggle input{width:22px;height:22px;accent-color:var(--gold)}
+/* learn */
+.compass{width:100%;max-width:400px;display:block;margin:0 auto}
+.suits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.suit{border-radius:14px;padding:12px;background:var(--panel);border-left:5px solid}
+.suit .h{display:flex;align-items:center;gap:8px}
+.suit svg{width:26px;height:26px;flex:none}
+.suit b{font-size:16px}
+.suit .s{font-size:12px;color:var(--mute)}
+.suit p{font-size:14px;margin-top:6px}
+.path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 6px}
+.step{text-align:center}
+.step .n{width:44px;height:44px;margin:0 auto 4px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font-family:Cinzel,serif;font-weight:700;color:var(--gold2);background:#150e27}
+.step b{display:block;font-size:13px}
+.step span{display:block;font-size:12px;color:var(--mute);line-height:1.3}
+.court{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.court div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.court b{display:block;font-family:Cinzel,serif}
+.court span{font-size:12px;color:var(--gold2)}
+.search{margin:6px 0 10px}
+.maj{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;background:var(--panel);border-radius:12px;padding:10px 12px;text-align:left;width:100%}
+.mrow .r{font-family:Cinzel,serif;font-weight:700;color:var(--gold);font-size:15px;text-align:center}
+.mrow b{display:block}
+.mrow span{font-size:14px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.seg button{min-height:40px;padding:6px 14px;border-radius:999px;background:var(--bg2);font-size:14px;font-weight:600;color:var(--mute);border:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--gold);color:#22163a;border-color:var(--gold)}
+.quiz{display:grid;gap:14px;justify-items:center}
+.quiz .card{max-width:180px}
+/* journal */
+.entry{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.entry .d{font-size:12px;color:var(--mute)}
+.entry .q{font-weight:700;margin:2px 0 6px}
+.entry ul{margin:0;padding-left:18px;font-size:14px}
+.entry .n2{font-size:14px;color:var(--mute);margin-top:6px;font-style:italic}
+.empty{text-align:center;padding:36px 16px;color:var(--mute)}
+.del{font-size:13px;color:#e79a8f;min-height:36px;padding:0 4px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 14px);background:var(--gold);color:#22163a;font-weight:700;padding:10px 18px;border-radius:999px;z-index:9;font-size:14px}
+@media(min-width:560px){.hero{grid-template-columns:230px minmax(0,1fr);align-items:start;justify-items:stretch}}
+
+.appbar{display:flex;gap:8px}
+.iconbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);color:var(--gold2)}
+.iconbtn svg{width:20px;height:20px}
+.install{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:10px 12px;margin-bottom:14px}
+.install img{width:40px;height:40px;border-radius:10px;flex:none}
+.install p{margin:0;font-size:14px}
+.install .x{margin-left:auto;color:var(--mute);min-width:36px;min-height:36px}
+</style>
+</head>
+<body>
+<main>
+  <section class="view" id="v-draw">
+    <div class="install" id="inst" hidden><img src="icons/icon-192.png" alt=""><p id="instTxt"></p><button class="btn" id="instBtn" hidden style="min-height:40px;padding:6px 14px">Install</button><button class="x" id="instX" aria-label="Dismiss">✕</button></div>
+    <div class="top"><div><h1>Card of the day</h1><span class="date" id="today"></span></div>
+      <div class="appbar"><button class="iconbtn" id="shareBtn" aria-label="Share this app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button></div></div>
+    <div class="hero">
+      <div class="card" id="dayCard" role="button" tabindex="0" aria-label="Turn over today's card"></div>
+      <div class="reading" id="dayRead"></div>
+    </div>
+    <div class="row" style="margin-top:16px;justify-content:center">
+      <button class="btn" id="newDraw">Draw another card</button>
+      <button class="btn ghost" id="saveDay">Save to journal</button>
+    </div>
+  </section>
+
+  <section class="view" id="v-spread" hidden>
+    <div class="top"><h1>Spreads</h1></div>
+    <div class="tabs" id="spTabs"></div>
+    <input type="text" id="q" placeholder="Your question (optional)" aria-label="Your question">
+    <label class="toggle"><input type="checkbox" id="revOn"> Allow upside-down cards</label>
+    <div class="table" id="table"></div>
+    <p class="hint" id="spHint" style="text-align:center">Tap each card to turn it over.</p>
+    <div class="row" style="justify-content:center;margin-top:8px">
+      <button class="btn" id="deal">Shuffle and deal</button>
+      <button class="btn ghost" id="saveSp">Save reading</button>
+    </div>
+    <div class="list" id="spList"></div>
+  </section>
+
+  <section class="view" id="v-learn" hidden>
+    <div class="top"><h1>Learn</h1></div>
+    <div class="seg" id="lSeg"></div>
+    <div id="lBody"></div>
+  </section>
+
+  <section class="view" id="v-journal" hidden>
+    <div class="top"><h1>Journal</h1></div>
+    <p class="mute small">Saved readings stay on this phone.</p>
+    <div class="list" id="jList"></div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-v="draw" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 8l1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 14.2 9.5 15.6l.6-2.8L8 10.9l2.8-.3z"/></svg>Today</button>
+  <button data-v="spread"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="6" height="12" rx="1.5"/><rect x="9" y="4" width="6" height="12" rx="1.5"/><rect x="16" y="6" width="6" height="12" rx="1.5"/></svg>Spreads</button>
+  <button data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="M14.5 9.5L10 10l-.5 4.5L14 14z" fill="currentColor"/></svg>Learn</button>
+  <button data-v="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11M9 8h6"/></svg>Journal</button>
+</nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- data ---------- */
+const SUITS={
+ Pentacles:{dir:'North',el:'Earth',area:'Money, work, home, body',short:'Money & material',q:'Is this about stuff?',col:'var(--pen)',hex:'#3e7d4f',hook:'Coins are solid, like the ground under your feet.'},
+ Swords:{dir:'East',el:'Air',area:'Thoughts, decisions, conflict, truth',short:'Thoughts',q:'Is this about thinking?',col:'var(--swo)',hex:'#3a6ea5',hook:'The sun rises in the east: clarity, but swords cut both ways.'},
+ Wands:{dir:'South',el:'Fire',area:'Energy, ambition, projects, action',short:'Action',q:'Is this about doing?',col:'var(--wan)',hex:'#c4552b',hook:'The south is hot: fire gets things moving.'},
+ Cups:{dir:'West',el:'Water',area:'Feelings, love, relationships, intuition',short:'Feelings',q:'Is this about feeling?',col:'var(--cup)',hex:'#6a55a3',hook:'The sun sets in the west: evenings, emotions, the heart.'}
+};
+const NUMS=[['Ace','A','Beginning','A seed, a gift, a fresh start'],['Two','2','Balance','A choice or a partnership'],['Three','3','Growth','First results, often with others'],['Four','4','Stability','Settled, but can stand still'],['Five','5','Setback','Loss, conflict or challenge'],['Six','6','Recovery','Things improve; give and take'],['Seven','7','Assessment','A test: stop and hold your ground'],['Eight','8','Effort','Movement, work, or feeling stuck'],['Nine','9','Intensity','Nearly there: the peak of the suit'],['Ten','10','Completion','End of the cycle; sometimes too much']];
+const COURT=[['Page','Student','A learner or messenger; curious; can mean news'],['Knight','Action','On the move, chasing something, sometimes rashly'],['Queen','Inner mastery','Nurturing, understanding, steady'],['King','Outer mastery','In charge, leads, takes responsibility']];
+const MEAN={
+ Cups:['A new love, friendship or emotional fresh start','A partnership, mutual attraction, coming together','Celebration, friendship, good times with others','Boredom or apathy; missing what is on offer','Grief and regret; focusing on what was lost','Nostalgia, kindness, happy memories','Too many options; daydreams and wishful thinking','Walking away to find something deeper','A wish come true; contentment','Family happiness and emotional fulfilment',
+  'A message of love or a creative idea','A romantic, following the heart','A caring, intuitive person; trust your gut','A calm, emotionally wise person; steady kindness'],
+ Pentacles:['A new job, money or practical opportunity','Juggling priorities and money','Teamwork and skilled work being noticed','Holding on tight to security','Hard times, money worries, feeling left out','Generosity; giving and receiving help','Patience; waiting for an investment to grow','Hard work and mastering a skill','Independence and well-earned comfort','Lasting security, family wealth, a settled home',
+  'An apprentice, a new course, a job offer arriving','Slow, steady, reliable progress','A practical, generous home-maker','A successful provider; sound business sense'],
+ Swords:['A breakthrough; the truth becomes clear','A stalemate; a decision you are avoiding','Heartbreak or a painful truth','Rest and recovery; time out to think','Conflict where winning has a cost','Moving on to calmer waters','Strategy, or someone not being straight','Feeling trapped, mostly by your own thinking','Worry at its peak; the 3 a.m. overthinking card','A painful ending; rock bottom, only up from here',
+  'Curious, watchful, news or gossip','Charging ahead with strong opinions','A sharp, honest, independent person','A fair, logical authority; clear professional advice'],
+ Wands:['A spark of inspiration; a new venture','Planning ahead; deciding where to go next','Plans taking off; look ahead','Celebration, homecoming, a milestone','Competition, clashing ideas, squabbles','Victory and recognition','Standing your ground under pressure','Things moving fast; quick news','Resilience; one last push','Carrying too much; overloaded',
+  'Exciting news, enthusiasm, a new idea','A bold, impatient go-getter; a sudden move or trip','A confident, warm, magnetic person','A visionary leader who makes things happen']
+};
+const ROMAN=['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
+const MAJ=[['The Fool','New adventure, leap of faith, innocence','Stepping off a cliff, smiling'],['The Magician','Skill, willpower, making it happen','All four suit tools on his table'],['The High Priestess','Intuition, secrets, wait and listen','Sits quietly between two pillars'],['The Empress','Abundance, nurturing, creativity','Mother Nature in a field of wheat'],['The Emperor','Structure, authority, rules','Stone throne, firm order'],['The Hierophant','Tradition, institutions, teachers','The teacher of the established way'],['The Lovers','Love, union, an important choice','Two people, one big decision'],['The Chariot','Drive and victory through control','Steering two horses at once'],['Strength','Inner strength, patience, courage','Calming a lion with kindness'],['The Hermit','Solitude, reflection, searching within','Lone figure with a lantern'],['Wheel of Fortune','Change, cycles, turning points','What goes round comes round'],['Justice','Fairness, truth, cause and effect','Scales and a sword'],['The Hanged Man','Pause, surrender, see it differently','Hanging upside down, calm'],['Death','An ending that makes way for the new','One door closes (rarely literal)'],['Temperance','Balance, moderation, patience','Pouring water between cups'],['The Devil','Temptation, bad habits, feeling trapped','Chains that are actually loose'],['The Tower','Sudden upheaval, truth revealed','Lightning hits the tower'],['The Star','Hope, healing, calm after the storm','Pouring water under the stars'],['The Moon','Confusion, fear, things not as they seem','A foggy night path'],['The Sun','Joy, success, warmth, clarity','A child in sunshine'],['Judgement','A wake-up call, reckoning, fresh start','The trumpet calls you to rise'],['The World','Completion, success, a cycle finished','Dancing in the victory wreath']];
+
+const DECK=[];
+MAJ.forEach((m,i)=>DECK.push({id:'M'+i,major:true,n:i,name:m[0],mean:m[1],hook:m[2]}));
+for(const s in SUITS){for(let r=0;r<14;r++){
+  const court=r>=10, nm=court?COURT[r-10][0]:NUMS[r][0];
+  DECK.push({id:s[0]+r,major:false,suit:s,r,court,name:nm+' of '+s,mean:MEAN[s][r],
+   key:court?COURT[r-10][1]:NUMS[r][2],label:court?COURT[r-10][0][0]:NUMS[r][1]});
+}}
+const byId=id=>DECK.find(c=>c.id===id);
+
+/* ---------- art ---------- */
+function sym(s,col,size){
+  col=col||SUITS[s].hex;
+  const a={
+   Pentacles:`<circle cx="50" cy="50" r="38" fill="none" stroke="${col}" stroke-width="6"/><path d="M50 18 L69 76 L19 40 L81 40 L31 76 Z" fill="none" stroke="${col}" stroke-width="5" stroke-linejoin="round"/>`,
+   Swords:`<path d="M50 6 L57 22 L57 64 L43 64 L43 22 Z" fill="${col}"/><rect x="26" y="63" width="48" height="7" rx="3" fill="${col}"/><rect x="46" y="70" width="8" height="18" fill="${col}"/><circle cx="50" cy="92" r="6" fill="${col}"/>`,
+   Wands:`<path d="M30 92 L66 14" stroke="${col}" stroke-width="10" stroke-linecap="round"/><circle cx="72" cy="20" r="6" fill="${col}"/><circle cx="58" cy="12" r="5" fill="${col}"/><circle cx="78" cy="36" r="5" fill="${col}"/><path d="M48 56 q-14 -4 -16 -16 q12 2 18 10z" fill="${col}"/>`,
+   Cups:`<path d="M18 14 H82 C82 50 66 58 56 60 V80 L72 88 H28 L44 80 V60 C34 58 18 50 18 14Z" fill="${col}"/><path d="M26 22 H74" stroke="#fff6" stroke-width="3"/>`
+  }[s];
+  return `<svg viewBox="0 0 100 100" ${size?`width="${size}" height="${size}"`:''} aria-hidden="true">${a}</svg>`;
+}
+function starPath(cx,cy,r,ri,n){let d='';for(let i=0;i<n*2;i++){const a=Math.PI/2+i*Math.PI/n,rr=i%2?ri:r;d+=(i?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy-rr*Math.sin(a)).toFixed(1)}return d+'Z'}
+const BACK=`<svg viewBox="0 0 100 160" preserveAspectRatio="none"><defs><pattern id="bp" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M7 0 L14 7 L7 14 L0 7Z" fill="none" stroke="#dcb65c33" stroke-width="1"/></pattern></defs><rect width="100" height="160" fill="#2a1c4a"/><rect width="100" height="160" fill="url(#bp)"/><rect x="6" y="6" width="88" height="148" rx="6" fill="none" stroke="#dcb65c88" stroke-width="1.2"/><circle cx="50" cy="80" r="26" fill="#1b1230" stroke="#dcb65c" stroke-width="1.5"/><path d="${starPath(50,80,24,5,4)}" fill="#dcb65c"/><circle cx="50" cy="80" r="3" fill="#1b1230"/></svg>`;
+function majorArt(i){
+  const g='#dcb65c';
+  const arts={0:`<circle cx="50" cy="40" r="18" fill="none" stroke="${g}" stroke-width="3"/><path d="M20 88 Q50 60 80 88" fill="none" stroke="${g}" stroke-width="3"/>`,
+   16:`<rect x="38" y="30" width="24" height="60" fill="none" stroke="${g}" stroke-width="3"/><path d="M60 6 L48 30 L58 30 L44 52" fill="none" stroke="${g}" stroke-width="3"/>`,
+   17:`<path d="${starPath(50,46,30,12,8)}" fill="${g}"/>`,
+   18:`<path d="M62 18 A30 30 0 1 0 62 78 A22 22 0 1 1 62 18Z" fill="${g}"/>`,
+   19:`<circle cx="50" cy="50" r="20" fill="${g}"/>${Array.from({length:12},(_,k)=>{const a=k*Math.PI/6;return `<path d="M${50+26*Math.cos(a)} ${50+26*Math.sin(a)} L${50+38*Math.cos(a)} ${50+38*Math.sin(a)}" stroke="${g}" stroke-width="3"/>`}).join('')}`,
+   13:`<path d="M30 80 L70 80 M50 20 L50 80" stroke="${g}" stroke-width="3"/><path d="M30 34 Q50 14 70 34" fill="none" stroke="${g}" stroke-width="3"/>`,
+   10:`<circle cx="50" cy="50" r="32" fill="none" stroke="${g}" stroke-width="3"/><circle cx="50" cy="50" r="8" fill="${g}"/>${Array.from({length:8},(_,k)=>{const a=k*Math.PI/4;return `<path d="M${50+8*Math.cos(a)} ${50+8*Math.sin(a)} L${50+32*Math.cos(a)} ${50+32*Math.sin(a)}" stroke="${g}" stroke-width="2"/>`}).join('')}`,
+   11:`<path d="M50 14 V86 M24 30 H76" stroke="${g}" stroke-width="3"/><path d="M14 56 L24 30 L34 56Z M66 56 L76 30 L86 56Z" fill="none" stroke="${g}" stroke-width="2.5"/>`,
+   21:`<ellipse cx="50" cy="50" rx="26" ry="38" fill="none" stroke="${g}" stroke-width="4" stroke-dasharray="6 4"/>`,
+   9:`<rect x="38" y="36" width="24" height="30" rx="4" fill="none" stroke="${g}" stroke-width="3"/><path d="${starPath(50,51,9,4,6)}" fill="${g}"/><path d="M50 22 V36" stroke="${g}" stroke-width="3"/>`,
+   6:`<circle cx="36" cy="50" r="18" fill="none" stroke="${g}" stroke-width="3"/><circle cx="64" cy="50" r="18" fill="none" stroke="${g}" stroke-width="3"/>`,
+   15:`<path d="M30 30 Q50 60 70 30" fill="none" stroke="${g}" stroke-width="3"/><circle cx="40" cy="72" r="7" fill="none" stroke="${g}" stroke-width="3"/><circle cx="60" cy="72" r="7" fill="none" stroke="${g}" stroke-width="3"/>`,
+   1:`<path d="M20 50 C20 30 45 30 50 50 C55 70 80 70 80 50 C80 30 55 30 50 50 C45 70 20 70 20 50Z" fill="none" stroke="${g}" stroke-width="3"/>`,
+   2:`<rect x="20" y="16" width="10" height="70" fill="${g}"/><rect x="70" y="16" width="10" height="70" fill="none" stroke="${g}" stroke-width="3"/><path d="M62 30 A14 14 0 1 0 62 58 A10 10 0 1 1 62 30Z" fill="${g}"/>`,
+   8:`<path d="M20 50 C20 30 45 30 50 50 C55 70 80 70 80 50 C80 30 55 30 50 50 C45 70 20 70 20 50Z" fill="none" stroke="${g}" stroke-width="3"/><circle cx="50" cy="82" r="6" fill="${g}"/>`,
+   20:`<path d="M20 70 L70 30 L80 40 L30 80Z" fill="${g}"/><path d="M70 24 Q86 20 88 34" fill="none" stroke="${g}" stroke-width="3"/>`,
+   14:`<path d="M24 30 H44 L40 56 H28Z M56 44 H76 L72 70 H60Z" fill="none" stroke="${g}" stroke-width="3"/><path d="M42 40 Q52 44 60 50" stroke="${g}" stroke-width="2" fill="none" stroke-dasharray="3 3"/>`,
+   12:`<path d="M30 16 H70 M50 16 V40" stroke="${g}" stroke-width="3"/><circle cx="50" cy="70" r="12" fill="none" stroke="${g}" stroke-width="3"/><path d="M50 40 V58" stroke="${g}" stroke-width="3"/>`,
+   7:`<rect x="26" y="40" width="48" height="28" rx="4" fill="none" stroke="${g}" stroke-width="3"/><circle cx="34" cy="76" r="8" fill="none" stroke="${g}" stroke-width="3"/><circle cx="66" cy="76" r="8" fill="none" stroke="${g}" stroke-width="3"/><path d="${starPath(50,26,9,4,5)}" fill="${g}"/>`};
+  const def=`<path d="${starPath(50,50,26,10,4)}" fill="${g}"/>`;
+  const by={3:`<path d="${starPath(50,50,24,14,12)}" fill="${g}"/>`,4:`<rect x="26" y="26" width="48" height="48" fill="none" stroke="${g}" stroke-width="4"/><path d="M26 26 L50 12 L74 26" fill="none" stroke="${g}" stroke-width="3"/>`,5:`<path d="M50 14 V86 M32 34 H68 M36 52 H64 M40 70 H60" stroke="${g}" stroke-width="3"/>`};
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${arts[i]||by[i]||def}</svg>`;
+}
+function pips(c){
+  if(c.court){
+    const marks=c.r-9;
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(20 22) scale(.6)">${sym(c.suit).replace(/<\/?svg[^>]*>/g,'')}</g>${Array.from({length:marks},(_,k)=>`<path d="${starPath(50-(marks-1)*9+k*18,10,6,2.6,5)}" fill="#c79a3a"/>`).join('')}</svg>`;
+  }
+  if(c.r===0) return sym(c.suit);
+  const n=c.r+1, cols=n<=3?1:2, rows=Math.ceil(n/cols), s=Math.min(30,90/rows);
+  let out='';
+  for(let k=0;k<n;k++){
+    const col=cols===1?0:k%2, row=cols===1?k:Math.floor(k/2);
+    const lastOdd=cols===2&&n%2&&k===n-1;
+    const x=cols===1||lastOdd?50:(col?66:34), y=(100-rows*s)/2+row*s+s/2;
+    out+=`<g transform="translate(${x-s/2} ${y-s/2}) scale(${s/100})">${sym(c.suit).replace(/<\/?svg[^>]*>/g,'')}</g>`;
+  }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${out}</svg>`;
+}
+function imgFile(c){return 'cards/'+(c.major?'m'+String(c.n).padStart(2,'0'):({Cups:'c',Pentacles:'p',Swords:'s',Wands:'w'}[c.suit])+String(c.r+1).padStart(2,'0'))+'.webp'}
+function cardHTML(c,rev,up){
+  const face=`<div class="face photo${rev?' rev':''}"><img src="${imgFile(c)}" alt="${esc(c.name)}${rev?' (reversed)':''}" loading="lazy" decoding="async">${rev?'<span class="revtag">reversed</span>':''}</div>`;
+  return `<div class="in"><div class="back">${BACK}</div>${face}</div>`;
+}
+function setCard(el,c,rev,up){el.innerHTML=cardHTML(c,rev);el.classList.toggle('up',!!up)}
+
+/* ---------- reading text ---------- */
+function formula(c){
+  if(c.major) return `<span class="chip" style="color:var(--gold2)">Landmark · Major Arcana ${ROMAN[c.n]}</span>`;
+  const S=SUITS[c.suit];
+  return `<span class="chip" style="color:${S.col}">${sym(c.suit,null,16)} ${c.suit} · ${S.short}</span><b style="color:var(--gold)">+</b><span class="chip">${esc(c.court?c.name.split(' ')[0]:NUMS[c.r][1])} · ${esc(c.key)}</span>`;
+}
+const REV='Upside down: this energy is blocked, out of balance, or happening inside you rather than out in the world.';
+function readingHTML(c,rev,pos){
+  return `${pos?`<div class="pos">${esc(pos)}</div>`:''}<h3 style="font-size:19px">${esc(c.name)}${rev?' <span class="mute small">(reversed)</span>':''}</h3>
+  <div class="formula">${formula(c)}</div>
+  <p class="big">${esc(c.mean)}</p>
+  ${c.major?`<p class="hint">Picture it: ${esc(c.hook)}. A Major is a headline, a big theme in your life right now.</p>`:`<p class="hint">${esc(SUITS[c.suit].area)} &nbsp;·&nbsp; ${c.court?esc(COURT[c.r-10][2]):esc(NUMS[c.r][3])}</p>`}
+  ${rev?`<p class="hint">${REV}</p>`:''}`;
+}
+
+/* ---------- shuffle ---------- */
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296}}
+function shuffled(r){const a=DECK.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const localDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* ---------- nav ---------- */
+const views=['draw','spread','learn','journal'];
+function show(v){
+  if(!views.includes(v)) v='draw';
+  views.forEach(x=>{$('#v-'+x).hidden=x!==v});
+  document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  if(v==='journal') renderJournal();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.v}));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+
+/* ---------- card of the day ---------- */
+const dayKey=localDate();
+const opts={weekday:'long',day:'numeric',month:'long'};
+$('#today').textContent=new Date().toLocaleDateString('en-GB',opts);
+let day=store.get('tarot-day',null);
+if(!day||day.date!==dayKey){
+  const seed=[...dayKey].reduce((a,ch)=>a*31+ch.charCodeAt(0),7);
+  day={date:dayKey,id:shuffled(rng(seed))[0].id,up:false,rev:false};
+}
+function renderDay(){
+  const c=byId(day.id), el=$('#dayCard');
+  setCard(el,c,day.rev,day.up);
+  $('#dayRead').innerHTML=day.up?readingHTML(c,day.rev)
+   :`<h3>Your card is waiting</h3><p class="mute">Think about your day ahead, then tap the card to turn it over.</p><p class="hint">Ask yourself: what do I need to know today?</p>`;
+}
+function flipDay(){if(day.up)return;day.up=true;store.set('tarot-day',day);renderDay()}
+$('#dayCard').addEventListener('click',flipDay);
+$('#dayCard').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flipDay()}});
+$('#newDraw').addEventListener('click',()=>{
+  const r=rng(Date.now()^Math.floor(Math.random()*1e9));
+  day={date:dayKey,id:shuffled(r)[0].id,up:false,rev:store.get('tarot-rev',false)&&r()<.3};
+  renderDay();requestAnimationFrame(()=>setTimeout(flipDay,60));
+});
+$('#saveDay').addEventListener('click',()=>{
+  if(!day.up){toast('Turn the card over first');return}
+  saveEntry({kind:'Card of the day',q:'',cards:[{id:day.id,rev:day.rev,pos:'Today'}]});
+});
+renderDay();
+
+/* ---------- spreads ---------- */
+const SPREADS={
+ one:{name:'One card',cls:'t1',pos:[['Today','What do I need to know?']]},
+ three:{name:'Past · Present · Future',cls:'t3',pos:[['Past','What led here'],['Present','Where things stand'],['Future','Where it is heading if nothing changes']]},
+ compass:{name:'Compass',cls:'t5',pos:[['Centre','You, the heart of the matter','c'],['East','What you are thinking','e','Swords'],['South','What drives you, what to act on','s','Wands'],['North','The practical ground: money, work','n','Pentacles'],['West','What you are feeling','w','Cups']]}
+};
+let sp=store.get('tarot-sp',{type:'three',cards:null});
+$('#revOn').checked=store.get('tarot-rev',false);
+$('#revOn').addEventListener('change',e=>store.set('tarot-rev',e.target.checked));
+function renderTabs(){
+  $('#spTabs').innerHTML=Object.entries(SPREADS).map(([k,s])=>`<button data-k="${k}" aria-pressed="${sp.type===k}">${k==='three'?'Three card':s.name}</button>`).join('');
+  $('#spTabs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{sp={type:b.dataset.k,cards:null};deal()}));
+}
+function deal(){
+  const r=rng(Date.now()^Math.floor(Math.random()*1e9)), d=shuffled(r), rv=$('#revOn').checked;
+  sp.cards=SPREADS[sp.type].pos.map((p,i)=>({id:d[i].id,rev:rv&&r()<.3,up:false}));
+  store.set('tarot-sp',sp);renderSpread();
+}
+function renderSpread(){
+  renderTabs();
+  const S=SPREADS[sp.type];
+  if(!sp.cards){deal();return}
+  const t=$('#table');t.className='table '+S.cls;
+  t.innerHTML=S.pos.map((p,i)=>`<div class="slot" style="${p[2]?`grid-area:${p[2]}`:''}"><span class="lab" style="${p[3]?`color:${SUITS[p[3]].col}`:''}">${esc(p[0])}</span><div class="card" data-i="${i}" role="button" tabindex="0" aria-label="Turn over the ${esc(p[0])} card"></div></div>`).join('');
+  t.querySelectorAll('.card').forEach(el=>{
+    const i=+el.dataset.i,c=sp.cards[i];
+    setCard(el,byId(c.id),c.rev,c.up);
+    const go=()=>{if(c.up)return;c.up=true;store.set('tarot-sp',sp);el.classList.add('up');renderList()};
+    el.addEventListener('click',go);
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+  });
+  renderList();
+}
+function renderList(){
+  const S=SPREADS[sp.type];
+  const up=sp.cards.filter(c=>c.up).length;
+  $('#spHint').textContent=up<sp.cards.length?'Tap each card to turn it over.':'All cards turned. Read them in order as one story.';
+  let html=sp.cards.map((c,i)=>{if(!c.up)return'';const card=byId(c.id),p=S.pos[i];
+    let extra='';
+    if(sp.type==='compass'&&p[3]&&!card.major){extra=card.suit===p[3]?`<p class="hint">At home: a ${p[3].slice(0,-1).toLowerCase()} card in the ${p[0]} speaks strongly here.</p>`:`<p class="hint">Away from home: ${SUITS[card.suit].short.toLowerCase()} is pulling on this area.</p>`}
+    return `<div class="item"><span class="dot">${i+1}</span><div>${readingHTML(card,c.rev,p[0]+' · '+p[1])}${extra}</div></div>`}).join('');
+  if(up===sp.cards.length&&sp.cards.length>1) html+=summary();
+  $('#spList').innerHTML=html;
+}
+function summary(){
+  const cs=sp.cards.map(c=>byId(c.id));
+  const majors=cs.filter(c=>c.major).length;
+  const cnt={};cs.filter(c=>!c.major).forEach(c=>cnt[c.suit]=(cnt[c.suit]||0)+1);
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  const nums=cs.filter(c=>!c.major&&!c.court).map(c=>c.r+1);
+  const avg=nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:0;
+  const pts=[];
+  if(top&&top[1]>1) pts.push(`Mostly <b>${top[0]}</b>: this is about ${SUITS[top[0]].area.toLowerCase()}.`);
+  if(majors) pts.push(`${majors} Major Arcana card${majors>1?'s':''}: ${majors>1?'big themes are':'a big theme is'} at work.`);
+  if(nums.length) pts.push(avg<=3.5?'Low numbers: things are just starting.':avg<=7?'Middle numbers: you are in the challenge stage.':'High numbers: a cycle is ending.');
+  pts.push('The story in order: '+cs.map(c=>esc(c.major?c.name:c.key)).join(' → ')+'.');
+  return `<div class="item" style="border-color:var(--gold)"><span class="dot">★</span><div><h3>Putting it together</h3>${pts.map(p=>`<p class="small">${p}</p>`).join('')}</div></div>`;
+}
+$('#deal').addEventListener('click',deal);
+$('#saveSp').addEventListener('click',()=>{
+  if(!sp.cards.every(c=>c.up)){toast('Turn all the cards over first');return}
+  const S=SPREADS[sp.type];
+  saveEntry({kind:S.name,q:$('#q').value.trim(),cards:sp.cards.map((c,i)=>({id:c.id,rev:c.rev,pos:S.pos[i][0]}))});
+});
+renderSpread();
+
+/* ---------- journal ---------- */
+function saveEntry(e){
+  const j=store.get('tarot-journal',[]);
+  const d=new Date();
+  e.when=d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  e.t=Date.now();e.note='';
+  j.unshift(e);store.set('tarot-journal',j);toast('Saved to journal');
+}
+function renderJournal(){
+  const j=store.get('tarot-journal',[]);
+  if(!j.length){$('#jList').innerHTML=`<div class="empty"><svg width="56" height="56" viewBox="0 0 100 160">${BACK.replace(/<\/?svg[^>]*>/g,'')}</svg><p>No readings saved yet.</p><p class="small">Turn over a card or a spread, then tap Save.</p></div>`;return}
+  $('#jList').innerHTML=j.map((e,k)=>`<div class="entry"><div class="row" style="justify-content:space-between"><span class="d">${esc(e.when)} · ${esc(e.kind)}</span><button class="del" data-k="${k}">Delete</button></div>
+   ${e.q?`<div class="q">${esc(e.q)}</div>`:''}
+   <ul>${e.cards.map(c=>{const x=byId(c.id);return `<li><b>${esc(c.pos)}:</b> ${esc(x.name)}${c.rev?' (reversed)':''} — ${esc(x.mean)}</li>`}).join('')}</ul>
+   <textarea id="note-${e.t}" data-k="${k}" placeholder="How did it turn out? Add a note">${esc(e.note||'')}</textarea></div>`).join('');
+  $('#jList').querySelectorAll('textarea').forEach(t=>t.addEventListener('input',()=>{const j2=store.get('tarot-journal',[]);if(j2[t.dataset.k]){j2[t.dataset.k].note=t.value;store.set('tarot-journal',j2)}}));
+  $('#jList').querySelectorAll('.del').forEach(b=>{let armed=false;b.addEventListener('click',()=>{
+    if(!armed){armed=true;b.textContent='Tap again to delete';setTimeout(()=>{armed=false;b.textContent='Delete'},2500);return}
+    const j2=store.get('tarot-journal',[]);j2.splice(+b.dataset.k,1);store.set('tarot-journal',j2);renderJournal()})});
+}
+
+/* ---------- learn ---------- */
+const LT=[['method','The method'],['suits','Suits'],['numbers','Numbers'],['court','Court'],['majors','Majors'],['quiz','Practise']];
+let lt=store.get('tarot-lt','method');
+function compassSVG(){
+  const pts=[['Pentacles',0,-1,'N'],['Swords',1,0,'E'],['Wands',0,1,'S'],['Cups',-1,0,'W']];
+  let s='';
+  pts.forEach(([n,dx,dy])=>{const hx=SUITS[n].hex;const tip=[170+dx*92,170+dy*92],a=[170-dy*16,170+dx*16];s+=`<path d="M170 170 L${tip} L${a}Z" fill="${hx}"/><path d="M170 170 L${tip} L${170+dy*16},${170-dx*16}Z" fill="${hx}" opacity=".55"/>`});
+  [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([dx,dy])=>{s+=`<path d="M170 170 L${170+dx*42},${170+dy*42} L${170+dx*6-dy*6},${170+dy*6+dx*6}Z" fill="#dcb65c"/>`});
+  const lab=pts.map(([n,dx,dy,l])=>{const x=170+dx*140,y=170+dy*138;return `<g transform="translate(${x-14} ${y-36})">${sym(n,SUITS[n].hex,28).replace('<svg','<svg x="0" y="0"')}</g><text x="${x}" y="${y+8}" text-anchor="middle" fill="#f3eee4" font-family="Figtree" font-weight="700" font-size="14">${l} · ${n}</text><text x="${x}" y="${y+24}" text-anchor="middle" fill="#dcb65c" font-family="Figtree" font-size="12">${SUITS[n].el} · ${SUITS[n].short.toLowerCase()}</text>`}).join('');
+  return `<svg class="compass" viewBox="-40 0 420 340" role="img" aria-label="Compass: North Pentacles, East Swords, South Wands, West Cups"><circle cx="170" cy="170" r="104" fill="none" stroke="#dcb65c" stroke-width="2"/><circle cx="170" cy="170" r="86" fill="none" stroke="#40335f"/>${s}<circle cx="170" cy="170" r="6" fill="#dcb65c"/>${lab}</svg>`;
+}
+let quiz=null;
+function newQuiz(){const r=rng(Date.now()^Math.floor(Math.random()*1e9));quiz={id:shuffled(r)[0].id,up:false}}
+function renderLearn(){
+  $('#lSeg').innerHTML=LT.map(([k,n])=>`<button data-k="${k}" aria-pressed="${lt===k}">${n}</button>`).join('');
+  $('#lSeg').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{lt=b.dataset.k;store.set('tarot-lt',lt);renderLearn()}));
+  const B=$('#lBody');
+  if(lt==='method'){
+    B.innerHTML=`${compassSVG()}
+    <p class="big" style="margin-top:12px">Every card is two small pieces put together, like a compass bearing.</p>
+    <div class="list">
+     <div class="item"><span class="dot">1</span><div><h3>Direction = the suit</h3><p class="small mute">Which area of life the card is about.</p></div></div>
+     <div class="item"><span class="dot">2</span><div><h3>Distance = the number</h3><p class="small mute">How far along the story you are, from Ace to 10.</p></div></div>
+     <div class="item"><span class="dot">3</span><div><h3>Landmarks = the 22 Majors</h3><p class="small mute">Big life themes. Headlines, not details.</p></div></div>
+     <div class="item"><span class="dot">4</span><div><h3>Travellers = the court cards</h3><p class="small mute">People, or the way you are acting.</p></div></div>
+    </div>
+    <h2>Example</h2>
+    <div class="formula"><span class="chip" style="color:var(--cup)">${sym('Cups',null,16)} Cups · Feelings</span><b style="color:var(--gold)">+</b><span class="chip">5 · Setback</span><b style="color:var(--gold)">=</b><span class="chip" style="background:var(--gold);color:#22163a">An emotional setback</span></div>
+    <p class="mute small">That's the Five of Cups: grief, regret, disappointment. Learn 4 suits, 10 numbers, 4 court ranks and 22 Majors and you can read all 78 cards.</p>
+    <p class="mute" style="font-size:13px;margin-top:18px">Card pictures: the Rider-Waite-Smith deck, drawn by Pamela Colman Smith, 1909 (public domain).</p>`;
+  } else if(lt==='suits'){
+    B.innerHTML=`<div class="suits">${Object.entries(SUITS).map(([n,s])=>`<div class="suit" style="border-color:${s.hex}"><div class="h">${sym(n)}<div><b style="color:${s.col}">${n}</b><div class="s">${s.dir} · ${s.el}</div></div></div><p>${s.area}</p><p class="mute" style="font-size:13px">${s.hook}</p><p style="font-size:13px;color:${s.col};font-style:italic">${s.q}</p></div>`).join('')}</div>
+    <p class="hint" style="margin-top:14px">Lots of one suit in a spread shows where the action is. Mostly Swords: stress and overthinking. Mostly Cups: an emotional matter. Mostly Pentacles: money or practical things. Mostly Wands: drive and getting on with it.</p>`;
+  } else if(lt==='numbers'){
+    B.innerHTML=`<p class="mute small">The same story runs through every suit. Learn it once and it works four times.</p>
+    <div class="path" style="margin-top:12px">${NUMS.map(n=>`<div class="step"><div class="n">${n[1]}</div><b>${n[2]}</b><span>${n[3]}</span></div>`).join('')}</div>
+    <h2>Try it</h2>
+    <div class="list">${[['Cups',0],['Pentacles',4],['Wands',2],['Swords',8],['Pentacles',9],['Swords',1]].map(([s,r])=>{const c=byId(s[0]+r);return `<div class="item"><span>${sym(s,null,28)}</span><div><h3>${c.name}</h3><div class="pos">${NUMS[r][2]} + ${SUITS[s].short}</div><p class="small">${c.mean}</p></div></div>`}).join('')}</div>`;
+  } else if(lt==='court'){
+    B.innerHTML=`<p class="mute small">Court cards are people: someone in your life, or the way you are acting. Read rank + suit.</p>
+    <div class="court" style="margin-top:10px">${COURT.map(c=>`<div><b>${c[0]}</b><span>${c[1]}</span></div>`).join('')}</div>
+    <div class="list">${Object.keys(SUITS).map(s=>`<div class="item"><span>${sym(s,null,28)}</span><div><h3 style="color:${SUITS[s].col}">${s}</h3>${[10,11,12,13].map(r=>`<p class="small"><b>${COURT[r-10][0]}:</b> ${MEAN[s][r]}</p>`).join('')}</div></div>`).join('')}</div>
+    <p class="hint">Them or you? Ask whether someone like this comes to mind. If nobody does, the card is describing you.</p>`;
+  } else if(lt==='majors'){
+    B.innerHTML=`<input type="text" class="search" id="mq" placeholder="Search the Majors" aria-label="Search the Major Arcana"><div class="maj" id="mlist"></div>`;
+    const draw=()=>{const q=($('#mq').value||'').toLowerCase();$('#mlist').innerHTML=MAJ.map((m,i)=>({m,i})).filter(({m})=>!q||(m.join(' ')).toLowerCase().includes(q)).map(({m,i})=>`<div class="mrow"><span class="r">${ROMAN[i]}</span><div><b>${m[0]}</b><span>${m[1]}</span><span style="display:block;font-size:13px;color:var(--gold);font-style:italic">${m[2]}</span></div></div>`).join('')||'<p class="mute">No match.</p>'};
+    $('#mq').addEventListener('input',draw);draw();
+  } else {
+    if(!quiz) newQuiz();
+    const c=byId(quiz.id);
+    B.innerHTML=`<div class="quiz"><p class="mute small" style="text-align:center">Look at the card. Work it out with the formula, then tap to check.</p>
+     <div class="card up" id="qc"></div>
+     <div class="reading" id="qa">${quiz.up?readingHTML(c,false):`<h3 style="text-align:center">${esc(c.name)}</h3><p class="mute small" style="text-align:center">${c.major?'A Major: what is the big theme?':'Suit + number: what does it mean?'}</p>`}</div>
+     <div class="row" style="justify-content:center"><button class="btn" id="qr">${quiz.up?'Next card':'Show the meaning'}</button></div></div>`;
+    setCard($('#qc'),c,false,true);
+    $('#qr').addEventListener('click',()=>{if(quiz.up)newQuiz();else quiz.up=true;renderLearn()});
+  }
+}
+renderLearn();
+
+
+/* ---------- app: share, install, offline ---------- */
+const shareData=()=>{const c=day.up?byId(day.id):null;return{title:'Compass tarot',text:c?`My card of the day: ${c.name}${day.rev?' (reversed)':''} — ${c.mean}. Learn tarot the easy way:`:'Learn tarot the easy way with the compass method:',url:location.origin+location.pathname}};
+$('#shareBtn').addEventListener('click',async()=>{
+  const d=shareData();
+  if(navigator.share){try{await navigator.share(d)}catch(e){}return}
+  const wa='https://wa.me/?text='+encodeURIComponent(d.text+' '+d.url);
+  location.href=wa;
+});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let deferred=null;
+const hideInst=()=>{$('#inst').hidden=true;store.set('tarot-inst-x',1)};
+$('#instX').addEventListener('click',hideInst);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(standalone||store.get('tarot-inst-x',0))return;
+  $('#instTxt').textContent='Add Compass tarot to your home screen.';$('#instBtn').hidden=false;$('#inst').hidden=false});
+$('#instBtn').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('#inst').hidden=true});
+if(!standalone&&!store.get('tarot-inst-x',0)&&/iphone|ipad|ipod/i.test(navigator.userAgent)){
+  $('#instTxt').innerHTML='To install: tap <b>Share</b> then <b>Add to Home Screen</b>.';$('#inst').hidden=false}
+if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+show(location.hash.slice(1)||'draw');
+}
+</script>
+</body>
+</html>
