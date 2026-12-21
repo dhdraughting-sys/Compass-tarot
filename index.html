@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Compass tarot</title>
 <meta name="description" content="Learn and read tarot with the compass method.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Compass tarot">
+<meta property="og:title" content="Compass tarot">
+<meta property="og:description" content="Learn and read tarot the easy way: card of the day, spreads and simple lessons.">
+<meta property="og:url" content="https://dhdraughting-sys.github.io/compass-tarot/">
+<meta property="og:image" content="https://dhdraughting-sys.github.io/compass-tarot/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -510,7 +519,7 @@ renderLearn();
 
 
 /* ---------- app: share, install, offline ---------- */
-const shareData=()=>{const c=day.up?byId(day.id):null;return{title:'Compass tarot',text:c?`My card of the day: ${c.name}${day.rev?' (reversed)':''} — ${c.mean}. Learn tarot the easy way:`:'Learn tarot the easy way with the compass method:',url:location.origin+location.pathname}};
+const shareData=()=>{const c=day.up?byId(day.id):null;return{title:'Compass tarot',text:c?`My card of the day: ${c.name}${day.rev?' (reversed)':''} — ${c.mean}.`:'Compass tarot: learn and read tarot the easy way.',url:location.origin+location.pathname}};
 $('#shareBtn').addEventListener('click',async()=>{
   const d=shareData();
   if(navigator.share){try{await navigator.share(d)}catch(e){}return}
